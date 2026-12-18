@@ -51,8 +51,6 @@ function reviewData(x){if(!x||!['answer','ask'].includes(x.status))throw Error('
 function partsOf(body){const parts=[];body.problem.forEach((url,i)=>parts.push({type:'text',text:`문제 사진 ${i+1}`},{type:'image_url',image_url:{url}}));body.solutions.forEach((url,i)=>parts.push({type:'text',text:`학생 풀이 사진 ${i+1}`},{type:'image_url',image_url:{url}}));return parts;}
 function requestError(e){const t=String(e?.message||e).toLowerCase();if(/429|quota|neuron|capacity|rate.limit|3040/.test(t))return error('AI 사용량 한도 또는 일시적인 처리 용량 제한입니다. Cloudflare Workers AI 사용량을 확인하거나 나중에 다시 시도해 주세요.',429,'quota');if(/403|5035|not available|model.*not found/.test(t))return error('현재 계정에서 AI 모델을 사용할 수 없습니다. Cloudflare AI 모델과 계정 권한을 확인해 주세요.',503,'model');return error('AI 응답을 안전하게 해석하지 못했습니다. 사진을 선명하게 다시 찍거나 다시 시도해 주세요. 반복되면 AI 모델·바인딩을 확인해 주세요.',502,'ai');}
 export async function onRequestPost({request,env}){
- if(!env.AGENT_PASSWORD)return error('관리자가 Cloudflare에 AGENT_PASSWORD를 등록해야 합니다.',503,'config');
- if(request.headers.get('X-Agent-Password')!==env.AGENT_PASSWORD)return error('접속 암호가 맞지 않습니다.',401,'auth');
  const origin=request.headers.get('Origin');if(origin&&origin!==new URL(request.url).origin)return error('허용되지 않은 요청입니다.',403,'origin');
  if(!env.AI?.run)return error('Cloudflare Workers AI 바인딩 AI가 필요합니다.',503,'config');
  let body;try{body=await readBody(request)}catch(e){return error(e.message==='size'?'사진 용량이 너무 큽니다.':'요청을 읽을 수 없습니다.',e.message==='size'?413:400)}
